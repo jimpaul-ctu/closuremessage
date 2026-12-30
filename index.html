@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Quiet Letter</title>
+
+  <!-- Inline SVG favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 10c-9 6-12 16-9 26 3 6 15 6 18 0 3-10 0-20-9-26z' fill='%231f5a42'/%3E%3Cpath d='M32 36v20' stroke='%230f3d2e' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
+
+  <style>
+    /* ---------- DAY: plain white + dark green (default) ---------- */
+    :root {
+      --pine: #0f3d2e;
+      --forest: #1f5a42;
+      --emerald: #2f7d5a;
+      --sage: #5b8c75;
+      --mint: #a9c4b5;
+      --mist: #e3ede7;
+
+      --bg1: #ffffff;
+      --bg2: #f4f7f5;
+      --paper: #ffffff;
+      --panel: #f6f9f7;
+      --line: #d9e4dd;
+      --ink: #12291f;
+      --muted: #62776b;
+      --hl: #1f5a42;
+      --accent: #17493a;
+      --accent-ink: #ffffff;
+      --shadow: rgba(15, 61, 46, .10);
+      --edge: rgba(15, 61, 46, .14);
+      --env-back: #b9cdc1;
+      --env-front: #dbe8e0;
+      --env-flap: #c8dbd0;
+      --peek: #ffffff;
+      --pq-bg: #0f3d2e;
+      --soft: #eef4f0;
+      --scale: 1;
+    }
+
+    /* ---------- NIGHT: deep green ---------- */
+    body.night {
+      --bg1: #0f2a20;
+      --bg2: #0a1c15;
+      --paper: #12342a;
+      --panel: #17402f;
+      --line: #2a5543;
+      --ink: #f2f7f4;
+      --muted: #9db5a9;
+      --hl: #cfe6d9;
+      --accent: #eaf3ee;
+      --accent-ink: #0f2a20;
+      --shadow: rgba(0, 0, 0, .35);
+      --edge: rgba(255, 255, 255, .14);
+      --env-back: #0a1c15;
+      --env-front: #1f4a39;
+      --env-flap: #2a5a47;
+      --peek: #f2f7f4;
+      --pq-bg: #1f5a42;
+      --soft: #17402f;
+    }
+
+    * { font-family: 'Poppins', sans-serif; }
+
+    body {
+      font-weight: 300;
+      color: var(--ink);
+      background: linear-gradient(170deg, var(--bg1), var(--bg2));
+      background-attachment: fixed;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background .6s ease, color .6s ease;
+    }
+    body.modal-open { overflow: hidden; }
+
+    /* Icons */
+    .ic {
+      width: 1.1em; height: 1.1em;
+      fill: none; stroke: currentColor;
+      stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+      vertical-align: -.18em; flex-shrink: 0;
+    }
+    .ic-lg { width: 1.6em; height: 1.6em; }
+    .ic.on { fill: currentColor; }
+
+    /* Soft background shapes */
+    .orbs { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .orb { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .10; background: var(--emerald); animation: drift 26s ease-in-out infinite alternate; }
+    .orb.o1 { width: 360px; height: 360px; left: -110px; top: 6%; }
+    .orb.o2 { width: 300px; height: 300px; right: -90px; top: 45%; animation-delay: -9s; }
+    body.night .orb { opacity: .18; }
+    @keyframes drift { to { transform: translate3d(50px, -40px, 0) scale(1.1); } }
+
+    /* Falling items */
+    .petals { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+    .petal { position: absolute; top: -40px; opacity: .45; color: var(--sage); animation: fall linear infinite; }
+    .petal.sage { color: var(--mint); opacity: .8; }
+    .petal.snow { color: #c9dbd0; opacity: .8; }
+    body.night .petal { color: #6f9f89; opacity: .4; }
+    body.night .petal.sage { color: #8fb5a2; }
+    body.night .petal.snow { color: #e9f3ee; opacity: .6; }
+    @keyframes fall { to { transform: translate3d(var(--drift, 40px), 110vh, 0) rotate(540deg); } }
+
+    #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 150; }
+
+    main { position: relative; z-index: 1; }
+    .letter-scene { width: 100%; max-width: 720px; padding: 4.5rem 0 7rem; }
+
+    /* Toolbar */
+    .toolbar { position: fixed; top: 12px; right: 12px; z-index: 20; display: flex; gap: .4rem; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100vw - 24px); }
+    .tool-btn {
+      display: inline-flex; align-items: center; gap: .4rem;
+      border: 1px solid var(--accent);
+      background: color-mix(in srgb, var(--paper) 88%, transparent);
+      color: var(--accent);
+      border-radius: 999px; padding: .35rem .85rem;
+      font-size: .64rem; font-weight: 400; letter-spacing: .12em; text-transform: uppercase;
+      backdrop-filter: blur(8px);
+      transition: background .25s, color .25s;
+    }
+    .tool-btn:hover { background: var(--accent); color: var(--accent-ink); }
+    @media (max-width: 560px) { .tool-btn .lbl { display: none; } .tool-btn { padding: .4rem .6rem; } }
+
+    .progress-bar-top { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--forest); z-index: 30; transition: width .1s linear; }
+    body.night .progress-bar-top { background: #cfe6d9; }
+
+    /* Now playing bar (autoplay, no play button) */
+    .nowplaying {
+      position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+      z-index: 25; display: flex; align-items: center; gap: .7rem;
+      max-width: calc(100vw - 24px);
+      padding: .5rem .9rem;
+      border-radius: 999px; border: 1px solid var(--line);
+      background: color-mix(in srgb, var(--paper) 92%, transparent);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 24px var(--shadow);
+    }
+    .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 16px; }
+    .eq i { width: 3px; height: 100%; background: var(--forest); border-radius: 2px; transform-origin: bottom; animation: eq 1s ease-in-out infinite; }
+    body.night .eq i { background: #cfe6d9; }
+    .eq i:nth-child(2) { animation-delay: .2s; } .eq i:nth-child(3) { animation-delay: .4s; } .eq i:nth-child(4) { animation-delay: .1s; }
+    .nowplaying.paused .eq i { animation-play-state: paused; transform: scaleY(.25); }
+    @keyframes eq { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+    .np-text { line-height: 1.15; min-width: 0; }
+    .np-text b { display: block; font-size: .76rem; font-weight: 500; white-space: nowrap; color: var(--hl); }
+    .np-text span { display: block; font-size: .62rem; color: var(--muted); white-space: nowrap; max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
+    .np-link { display: inline-flex; color: var(--muted); }
+    .np-link:hover { color: var(--accent); }
+    .np-chip { border: 0; background: var(--accent); color: var(--accent-ink); border-radius: 999px; padding: .28rem .75rem; font-size: .6rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 500; }
+    .np-chip[hidden] { display: none; }
+    #npVol { width: 72px; accent-color: var(--accent); }
+    @media (max-width: 480px) { #npVol { width: 52px; } .np-text span { max-width: 110px; } }
+    #ytWrap { position: fixed; right: 0; bottom: 0; width: 200px; height: 200px; opacity: .01; pointer-events: none; z-index: -1; overflow: hidden; }
+
+    /* Intro */
+    .eyebrow { text-transform: uppercase; letter-spacing: .3em; font-size: .7rem; color: var(--muted); margin-bottom: .5rem; }
+    .display-title {
+      font-weight: 300; font-size: clamp(3rem, 10vw, 4.8rem); margin: 0; letter-spacing: -.03em;
+      background: linear-gradient(90deg, #0f3d2e, #2f7d5a);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    body.night .display-title { background: linear-gradient(90deg, #ffffff, #a9c4b5); -webkit-background-clip: text; background-clip: text; }
+    .subtitle { font-weight: 300; font-style: italic; font-size: 1.05rem; color: var(--muted); margin-bottom: 1.2rem; }
+    .orn { display: flex; align-items: center; justify-content: center; gap: .8rem; color: var(--sage); margin: 0 auto 1.4rem; max-width: 240px; }
+    .orn::before, .orn::after { content: ''; flex: 1; height: 1px; background: currentColor; opacity: .45; }
+    .hint { margin-top: 1.5rem; font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); animation: pulse 2.4s ease-in-out infinite; }
+    @keyframes pulse { 50% { opacity: .35; } }
+
+    .envelope-wrap { transition: opacity .6s ease, transform .6s ease; }
+    .envelope-wrap.hide { opacity: 0; transform: translateY(-20px) scale(.96); pointer-events: none; display: none; }
+
+    /* Greeting */
+    .greeting {
+      position: relative; cursor: pointer; overflow: hidden;
+      margin: 0 auto 1.4rem; max-width: 460px; padding: 1.8rem 1rem 1.1rem;
+      border-radius: 18px; border: 1px solid var(--line);
+      background: var(--paper);
+      box-shadow: 0 8px 22px var(--shadow);
+      transition: transform .25s ease;
+    }
+    .greeting:hover { transform: translateY(-3px); }
+    .greeting:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    .lights { position: absolute; top: 0; left: 0; right: 0; height: 22px; display: flex; justify-content: space-around; align-items: flex-end; }
+    .lights::before { content: ''; position: absolute; top: 6px; left: 0; right: 0; height: 1px; background: var(--sage); opacity: .5; }
+    .lights i { position: relative; width: 7px; height: 10px; border-radius: 50% 50% 55% 55%; background: var(--lc); animation: twinkle 2.6s ease-in-out infinite; animation-delay: var(--d); margin-bottom: 2px; }
+    @keyframes twinkle { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+    .gr-line { font-weight: 500; font-size: 1.12rem; margin: 0; display: flex; align-items: center; justify-content: center; gap: .6rem; color: var(--hl); }
+    .gr-line2 { font-style: italic; font-size: 1rem; color: var(--muted); margin: .3rem 0 .2rem; display: flex; align-items: center; justify-content: center; gap: .5rem; }
+
+    /* Countdown */
+    .countdown {
+      margin: 0 auto 2rem; max-width: 460px; padding: 1rem 1rem 1.1rem;
+      border: 1px solid var(--line); border-radius: 18px;
+      background: var(--paper);
+      box-shadow: 0 8px 22px var(--shadow);
+    }
+    .cd-label { font-size: .64rem; letter-spacing: .28em; text-transform: uppercase; color: var(--hl); font-weight: 500; margin-bottom: .6rem; display: flex; align-items: center; justify-content: center; gap: .45rem; }
+    .cd-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+    .cd-grid div { padding: .55rem .2rem; border-radius: 12px; background: var(--soft); border: 1px solid var(--line); }
+    .cd-grid b { display: block; font-weight: 300; font-size: 1.6rem; line-height: 1.1; color: var(--hl); font-variant-numeric: tabular-nums; }
+    .cd-grid span { font-size: .58rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+    .cd-note { font-size: .78rem; font-style: italic; color: var(--muted); margin: .7rem 0 .6rem; min-height: 1.2em; }
+
+    /* Folders */
+    .folders-head { font-size: .68rem; letter-spacing: .25em; text-transform: uppercase; color: var(--hl); margin-bottom: .3rem; font-weight: 500; }
+    .folder-count { font-size: .76rem; color: var(--muted); margin-bottom: 1rem; min-height: 1.2em; }
+    .folders { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 0 0 1.5rem; text-align: left; }
+    @media (max-width: 480px) { .folders { grid-template-columns: repeat(2, 1fr); } }
+
+    .folder { position: relative; border: 0; padding: 0; background: none; cursor: pointer; text-align: left; }
+    .folder:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    .folder-tab { display: block; width: 45%; height: 12px; background: var(--fc); border-radius: 8px 8px 0 0; filter: brightness(.9); border: 1px solid var(--edge); border-bottom: 0; }
+    .folder-body {
+      position: relative; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between; gap: .6rem;
+      min-height: 112px; padding: .7rem .8rem;
+      background: var(--fc); color: var(--ft);
+      border: 1px solid var(--edge);
+      border-radius: 0 12px 12px 12px;
+      box-shadow: 0 6px 16px var(--shadow);
+      transition: transform .25s ease, box-shadow .3s ease;
+    }
+    .folder-body::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,255,255,.18), transparent 45%); pointer-events: none; }
+    .folder:hover .folder-body, .folder:focus-visible .folder-body { transform: translateY(-4px); box-shadow: 0 12px 22px var(--shadow); }
+    .folder-top { display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 1; }
+    .folder-name { font-size: .6rem; letter-spacing: .16em; text-transform: uppercase; font-weight: 500; }
+    .folder-check { opacity: 0; transition: opacity .3s; }
+    .folder.seen .folder-check { opacity: .95; }
+    .folder-title { display: flex; align-items: center; gap: .55rem; font-size: .84rem; font-weight: 400; line-height: 1.25; position: relative; z-index: 1; }
+    .folder-badge { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.2); flex-shrink: 0; }
+    .all-done { font-style: italic; font-size: .95rem; color: var(--hl); }
+
+    .btn-outline-soft {
+      display: inline-flex; align-items: center; gap: .45rem;
+      background: transparent; border: 1px solid var(--accent); color: var(--accent);
+      padding: .5rem 1.4rem; border-radius: 999px;
+      font-size: .7rem; font-weight: 400; letter-spacing: .14em; text-transform: uppercase;
+      transition: background .25s, color .25s;
+    }
+    .btn-outline-soft:hover { background: var(--accent); color: var(--accent-ink); }
+
+    /* Envelope */
+    .envelope { position: relative; width: 280px; height: 184px; border: 0; background: none; padding: 0; cursor: pointer; perspective: 800px; transition: transform .3s ease; margin-top: 1.2rem; }
+    .envelope:hover { transform: translateY(-4px) rotate(-1deg); }
+    .envelope:focus-visible { outline: 2px solid var(--accent); outline-offset: 8px; }
+    .envelope span { position: absolute; display: block; }
+    .envelope-back { inset: 0; background: var(--env-back); border-radius: 8px; box-shadow: 0 16px 34px var(--shadow); }
+    .letter-peek { left: 14px; right: 14px; top: 14px; height: 120px; background: var(--peek); border-radius: 4px; transition: transform .5s ease; border: 1px solid var(--line); }
+    .envelope:hover .letter-peek { transform: translateY(-18px); }
+    .envelope-front { inset: 0; background: var(--env-front); border-radius: 8px; clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%); }
+    .envelope-flap { left: 0; right: 0; top: 0; height: 60%; background: var(--env-flap); clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: top; transition: transform .5s ease; border-radius: 8px 8px 0 0; }
+    .envelope:hover .envelope-flap { transform: rotateX(25deg); }
+    .wax-seal {
+      left: 50%; top: 50%; width: 46px; height: 46px; transform: translate(-50%, -50%);
+      border-radius: 50%; background: radial-gradient(circle at 35% 30%, #2f7d5a, #0f3d2e);
+      color: #ffffff; font-size: 1.1rem; font-weight: 500; line-height: 46px;
+      border: 1px solid rgba(255,255,255,.45);
+      box-shadow: 0 3px 8px rgba(0,0,0,.25);
+    }
+
+    /* Letter */
+    .letter-card {
+      display: none; position: relative; overflow: hidden;
+      background: var(--paper); border-radius: 10px; border: 1px solid var(--line);
+      box-shadow: 0 22px 50px var(--shadow); text-align: left;
+      opacity: 0; transform: translateY(30px);
+      transition: opacity .8s ease, transform .8s ease, background .6s ease;
+      max-width: 640px; margin: 0 auto;
+    }
+    .letter-card::before { content: ''; display: block; height: 6px; background: linear-gradient(90deg, #0f3d2e, #2f7d5a, #a9c4b5); }
+    .letter-card.show { display: block; }
+    .letter-card.visible { opacity: 1; transform: none; }
+    .letter-inner { padding: clamp(1.8rem, 6vw, 3.5rem); }
+    .letter-inner p { font-size: calc(1rem * var(--scale)); line-height: 1.9; font-weight: 300; }
+    .letter-date { font-size: .68rem !important; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+    .salutation { font-style: italic; font-size: calc(1.3rem * var(--scale)) !important; font-weight: 300; color: var(--hl); }
+    .greet-p { display: flex; gap: .7rem; align-items: flex-start; padding: .8rem 1rem; border-left: 3px solid var(--forest); background: var(--soft); border-radius: 4px 12px 12px 4px; font-style: italic; }
+    .greet-p .ic { margin-top: .35rem; color: var(--hl); }
+    .section-label { font-size: .66rem !important; letter-spacing: .25em; text-transform: uppercase; color: var(--hl); margin-top: 2rem; margin-bottom: .4rem; font-weight: 500 !important; }
+    .section-title { font-weight: 400; font-size: calc(1.5rem * var(--scale)); margin-bottom: 1rem; letter-spacing: -.01em; }
+    .appreciation-panel { position: relative; background: var(--soft); border: 1px solid var(--line); border-radius: 14px; padding: 1.5rem 1.5rem 1rem; margin: 1.5rem 0; overflow: hidden; }
+    .tulip-bouquet { position: absolute; right: -6px; top: -6px; width: 110px; height: 130px; opacity: .95; pointer-events: none; }
+    .appreciation-panel > *:not(.tulip-bouquet) { position: relative; }
+    .appreciation-panel .section-label { margin-top: 0; }
+    .tulip-divider { text-align: center; margin: 1.5rem 0; }
+    .tulip-divider svg { width: 140px; height: 50px; }
+    .pullquote {
+      position: relative; margin: 2rem 0; padding: 1.5rem 1.4rem 1.2rem 1.6rem; border-radius: 14px;
+      background: var(--pq-bg); color: #ffffff;
+      box-shadow: 0 10px 24px var(--shadow);
+    }
+    .pullquote .ic { position: absolute; top: -14px; left: 16px; width: 30px; height: 30px; padding: 6px; border-radius: 50%; background: #ffffff; color: var(--pine); border: 1px solid var(--line); }
+    .letter-inner .pullquote p { margin: 0 0 .8rem; font-style: italic; font-size: calc(1.02rem * var(--scale)); color: #ffffff; font-weight: 300; }
+    .letter-inner .pullquote p:last-child { margin-bottom: 0; }
+    .festive { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .6rem; margin-top: 2rem; padding: .7rem 1rem; border-radius: 999px; border: 1px solid var(--line); font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: var(--hl); font-weight: 500; }
+    .closing { margin-top: 2rem; font-style: italic; }
+    .closing span { color: var(--hl); font-size: 1.3rem; font-weight: 400; }
+    .letter-footer { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 1rem; margin-top: 2rem; font-size: .68rem; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); }
+
+    /* Promises */
+    .year-panel { border: 1px solid var(--line); border-radius: 14px; padding: 1.4rem 1.3rem .6rem; margin: 1.5rem 0; background: var(--soft); }
+    .year-panel .section-label { margin-top: 0; }
+    .vows { list-style: none; padding: 0; margin: 1.2rem 0 .6rem; display: grid; gap: .8rem; }
+    .vow { display: flex; gap: .85rem; align-items: flex-start; padding: .8rem .95rem; border-left: 3px solid var(--forest); background: var(--paper); border-radius: 4px 12px 12px 4px; box-shadow: 0 3px 10px var(--shadow); }
+    body.night .vow { border-left-color: #8fb5a2; }
+    .vow-ic { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); flex-shrink: 0; }
+    .letter-inner .vow p { margin: 0; font-size: calc(.95rem * var(--scale)); line-height: 1.7; }
+    .vow em { font-style: italic; color: var(--hl); }
+
+    .goals { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin: 1.2rem 0 .8rem; }
+    @media (max-width: 520px) { .goals { grid-template-columns: 1fr; } }
+    .goal-card { text-align: center; padding: 1rem .6rem; border-radius: 12px; background: var(--paper); border: 1px solid var(--line); box-shadow: 0 4px 12px var(--shadow); }
+    .goal-card .vow-ic { margin-bottom: .5rem; }
+    .goal-card b { display: block; font-weight: 500; font-size: .85rem; color: var(--hl); }
+    .goal-card span { font-size: .72rem; color: var(--muted); }
+
+    .reveal { opacity: 0; transform: translateY(14px); transition: opacity .8s ease, transform .8s ease !important; }
+    .reveal.in { opacity: 1; transform: none; }
+
+    .letter-actions { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; margin-top: 1rem; }
+
+    /* Modal */
+    .modal-layer { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; padding: 1rem; background: rgba(10, 28, 21, .55); backdrop-filter: blur(5px); }
+    .modal-layer.show { display: flex; animation: fadeIn .3s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal-card {
+      position: relative; width: 100%; max-width: 580px; max-height: 90vh; overflow-y: auto;
+      background: var(--paper); color: var(--ink); border-radius: 20px; border: 1px solid var(--line);
+      box-shadow: 0 28px 70px rgba(0,0,0,.3);
+      animation: pop .4s cubic-bezier(.2,.9,.3,1.2); text-align: left;
+    }
+    @keyframes pop { from { opacity: 0; transform: translateY(24px) scale(.96); } to { opacity: 1; transform: none; } }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.2rem; background: var(--fc, var(--forest)); color: var(--ft, #ffffff); position: sticky; top: 0; z-index: 2; border-bottom: 1px solid var(--line); }
+    .modal-head .mh-name { display: flex; align-items: center; gap: .6rem; font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; font-weight: 500; }
+    .icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(255,255,255,.2); color: inherit; transition: background .2s; }
+    .icon-btn:hover { background: rgba(255,255,255,.36); }
+    .icon-btn:disabled { opacity: .35; cursor: default; }
+    .modal-body { padding: 1.5rem 1.6rem 1rem; }
+    .modal-title { font-weight: 400; font-size: 1.5rem; margin-bottom: 1rem; letter-spacing: -.01em; color: var(--hl); }
+    .modal-body .msg p { font-size: .95rem; line-height: 1.85; font-weight: 300; opacity: 0; animation: lineIn .6s ease forwards; }
+    .modal-body .msg p:nth-child(1) { animation-delay: .1s; }
+    .modal-body .msg p:nth-child(2) { animation-delay: .45s; }
+    .modal-body .msg p:nth-child(3) { animation-delay: .8s; }
+    @keyframes lineIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    .copy-btn { display: inline-flex; align-items: center; gap: .4rem; border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 999px; padding: .28rem .9rem; font-size: .64rem; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 1rem; transition: background .25s, color .25s; }
+    .copy-btn:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+    .feedback-box { border-top: 1px dashed var(--line); margin-top: .5rem; padding: 1.1rem 0 .5rem; }
+    .fb-label { font-size: .64rem; letter-spacing: .2em; text-transform: uppercase; color: var(--hl); font-weight: 500; margin-bottom: .6rem; }
+    .reactions { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: .8rem; }
+    .react-btn { display: inline-flex; align-items: center; gap: .4rem; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 999px; padding: .4rem .9rem; font-size: .75rem; font-weight: 400; transition: all .2s; }
+    .react-btn:hover { border-color: var(--accent); }
+    .react-btn.active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+    .field { width: 100%; resize: vertical; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: .65rem .85rem; font-size: .85rem; font-weight: 300; transition: border-color .2s, box-shadow .2s; }
+    .field::placeholder { color: var(--muted); opacity: .8; }
+    .field:focus { outline: none; border-color: var(--forest); box-shadow: 0 0 0 3px rgba(31, 90, 66, .15); }
+    .fb-row { display: flex; align-items: center; justify-content: space-between; gap: .8rem; margin-top: .7rem; }
+    .fb-status { font-size: .75rem; color: var(--hl); display: inline-flex; align-items: center; gap: .35rem; min-height: 1.2em; }
+    .btn-solid { display: inline-flex; align-items: center; gap: .45rem; background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 999px; padding: .5rem 1.3rem; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 500; transition: transform .2s, opacity .2s; }
+    .btn-solid:hover { transform: translateY(-1px); opacity: .92; }
+
+    .modal-foot { display: flex; align-items: center; justify-content: space-between; padding: .8rem 1.2rem 1.2rem; }
+    .modal-foot .counter { font-size: .72rem; color: var(--muted); letter-spacing: .12em; }
+    .modal-foot .icon-btn { background: var(--panel); border: 1px solid var(--line); color: var(--ink); }
+    .modal-foot .icon-btn:hover { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+    .stars { display: flex; gap: .3rem; margin-bottom: .9rem; }
+    .star-btn { border: 0; background: none; padding: .1rem; color: var(--forest); transition: transform .15s; }
+    body.night .star-btn { color: #cfe6d9; }
+    .star-btn:hover { transform: scale(1.12); }
+    .star-btn .ic { width: 1.8rem; height: 1.8rem; }
+    .field-label { display: block; font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: .8rem 0 .3rem; }
+
+    .wish-list { list-style: none; padding: 0; margin: 1rem 0 .5rem; display: grid; gap: .5rem; }
+    .wish-list li { display: flex; justify-content: space-between; align-items: flex-start; gap: .6rem; padding: .6rem .8rem; border-left: 3px solid var(--forest); background: var(--panel); border-radius: 4px 12px 12px 4px; font-size: .85rem; line-height: 1.6; }
+    .wish-list button { border: 0; background: none; color: var(--muted); padding: .1rem; }
+    .wish-list button:hover { color: var(--ink); }
+    .wish-empty { font-size: .8rem; color: var(--muted); font-style: italic; }
+
+    .btn-soft { display: inline-flex; align-items: center; gap: .45rem; background: transparent; border: 1px solid var(--accent); color: var(--accent); padding: .55rem 1.4rem; border-radius: 999px; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; transition: background .25s, color .25s; }
+    .btn-soft:hover { background: var(--accent); color: var(--accent-ink); }
+
+    @media print {
+      .toolbar, .petals, .orbs, #fx, .progress-bar-top, .letter-actions, .modal-layer, .envelope-wrap, .nowplaying { display: none !important; }
+      body { background: #fff !important; color: #000; }
+      .letter-card { display: block !important; opacity: 1 !important; transform: none !important; box-shadow: none !important; background: #fff !important; color: #000; }
+      .letter-inner p, .letter-inner h2, .salutation { color: #000 !important; }
+      .pullquote { background: #fff !important; border: 1px solid #000; }
+      .letter-inner .pullquote p { color: #000 !important; }
+      .reveal { opacity: 1 !important; transform: none !important; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .petal, .hint, .lights i, .orb, .eq i, .modal-card, .modal-layer.show, .modal-body .msg p { animation: none; }
+      .modal-body .msg p { opacity: 1; }
+      .reveal { opacity: 1; transform: none; }
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- SVG icon sprite -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19l8-8"/></symbol>
+      <symbol id="i-pine" viewBox="0 0 24 24"><path d="M12 3l5 7h-3l4 6H6l4-6H7z"/><path d="M12 16v5"/></symbol>
+      <symbol id="i-ear" viewBox="0 0 24 24"><path d="M7 9a5 5 0 0110 0c0 3-3 3.5-3 6.5a2.5 2.5 0 01-5 0"/><path d="M10 9a2 2 0 014 0"/></symbol>
+      <symbol id="i-cup" viewBox="0 0 24 24"><path d="M5 9h11v5a5 5 0 01-5 5h-1a5 5 0 01-5-5z"/><path d="M16 10h2a2 2 0 010 4h-2"/><path d="M8 3v3M12 3v3"/></symbol>
+      <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12c0-4-3-6-7-6 0 4 3 6 7 6z"/><path d="M12 14c0-3 2-5 6-5 0 3-2 5-6 5z"/></symbol>
+      <symbol id="i-fall" viewBox="0 0 24 24"><path d="M12 3c3 3 5 5 5 9a5 5 0 01-10 0c0-4 2-6 5-9z"/><path d="M12 8v13"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h11v11H9z"/><path d="M5 15V4h11"/></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><path d="M3 6h18v12H3z"/><path d="M3 7l9 7 9-7"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.5A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-7z"/></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.3l-5.5 3 1-6.2L3 9.7l6.2-.9z"/></symbol>
+      <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+      <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+      <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.5 2.5 2 4 2s3-.5 4-2"/><path d="M9 9.5h.01M15 9.5h.01"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+      <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><path d="M7 17H5v-6h14v6h-2"/><path d="M7 14h10v7H7z"/></symbol>
+      <symbol id="i-cal" viewBox="0 0 24 24"><path d="M4 6h16v14H4z"/><path d="M4 10h16M8 3v4M16 3v4"/></symbol>
+      <symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 11h16v9H4z"/><path d="M3 7h18v4H3z"/><path d="M12 7v13"/><path d="M12 7c-1-3-5-4-5-1.5S10 7 12 7z"/><path d="M12 7c1-3 5-4 5-1.5S14 7 12 7z"/></symbol>
+      <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M4.2 7.5l15.6 9"/><path d="M19.8 7.5l-15.6 9"/><path d="M9.5 4.5L12 7l2.5-2.5"/><path d="M9.5 19.5L12 17l2.5 2.5"/></symbol>
+      <symbol id="i-link" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5H5V6h5"/></symbol>
+      <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+      <symbol id="i-briefcase" viewBox="0 0 24 24"><path d="M3 8h18v12H3z"/><path d="M9 8V5h6v3"/><path d="M3 13h18"/></symbol>
+      <symbol id="i-gem" viewBox="0 0 24 24"><path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18"/><path d="M9 4l3 5 3-5"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2z"/><path d="M12 6v14"/></symbol>
+      <symbol id="i-quote" viewBox="0 0 24 24"><path d="M9 7c-3 1-5 3-5 7h5v4H4"/><path d="M19 7c-3 1-5 3-5 7h5v4h-5"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="orbs" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span></div>
+  <div class="progress-bar-top" id="progressBar"></div>
+  <div class="petals" aria-hidden="true"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div id="ytWrap" aria-hidden="true"><div id="ytPlayer"></div></div>
+
+  <div class="toolbar">
+    <button class="tool-btn" id="openFeedback" aria-label="Feedback"><svg class="ic"><use href="#i-mail"/></svg><span class="lbl">Feedback</span></button>
+    <button class="tool-btn" id="openWish" aria-label="Wishes for 2027"><svg class="ic"><use href="#i-star"/></svg><span class="lbl">Wish</span></button>
+    <button class="tool-btn" id="textSize" aria-label="Text size">Aa</button>
+    <button class="tool-btn" id="toggleNight" aria-pressed="false" aria-label="Switch day or night mode"><svg class="ic"><use href="#i-moon"/></svg><span class="lbl">Night</span></button>
+  </div>
+
+  <!-- Now playing: autoplay, no play/pause button -->
+  <div class="nowplaying paused" id="nowPlaying">
+    <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <div class="np-text"><b>Panaginip</b><span id="npStatus">nicole</span></div>
+    <button class="np-chip" id="npChip" hidden>Tap to play</button>
+    <input type="range" id="npVol" min="0" max="100" value="60" aria-label="Volume">
+    <a class="np-link" href="https://open.spotify.com/track/6XHUlDl2PJMEecKyN6aAkO" target="_blank" rel="noopener" aria-label="Open on Spotify"><svg class="ic"><use href="#i-link"/></svg></a>
+  </div>
+
+  <main class="d-flex align-items-center justify-content-center min-vh-100 px-3">
+    <section class="letter-scene text-center">
+
+      <!-- FIRST PAGE -->
+      <div class="envelope-wrap" id="envelopeWrap">
+        <p class="eyebrow">A quiet letter</p>
+        <h1 class="display-title">For you</h1>
+        <p class="subtitle">Some words I needed to say before 2027.</p>
+        <div class="orn" aria-hidden="true"><svg class="ic"><use href="#i-heart"/></svg></div>
+
+        <div class="greeting" id="greeting" role="button" tabindex="0" aria-label="Belated Merry Christmas and Happy New Year. Tap for a small celebration.">
+          <div class="lights" id="lights" aria-hidden="true"></div>
+          <p class="gr-line"><svg class="ic ic-lg"><use href="#i-gift"/></svg>Belated Merry Christmas<svg class="ic ic-lg"><use href="#i-pine"/></svg></p>
+          <p class="gr-line2"><svg class="ic"><use href="#i-spark"/></svg>and a Happy New Year<svg class="ic"><use href="#i-spark"/></svg></p>
+        </div>
+
+        <div class="countdown" id="countdown">
+          <p class="cd-label"><svg class="ic"><use href="#i-cal"/></svg><span id="cdLabel">Until 2027</span></p>
+          <div class="cd-grid">
+            <div><b id="cdD">00</b><span>days</span></div>
+            <div><b id="cdH">00</b><span>hours</span></div>
+            <div><b id="cdM">00</b><span>min</span></div>
+            <div><b id="cdS">00</b><span>sec</span></div>
+          </div>
+          <p class="cd-note" id="cdNote"></p>
+          <button class="btn-outline-soft" id="celebrate"><svg class="ic"><use href="#i-spark"/></svg>Celebrate</button>
+        </div>
+
+        <p class="folders-head">Six folders, open any</p>
+        <p class="folder-count" id="folderCount">0 of 6 opened</p>
+        <div class="folders" id="folders"></div>
+        <p class="all-done" id="allDone" hidden>You opened every folder. Thank you for reading.</p>
+
+        <button class="envelope" id="openLetter" aria-label="Open the letter">
+          <span class="envelope-back"></span>
+          <span class="letter-peek"></span>
+          <span class="envelope-front"></span>
+          <span class="envelope-flap"></span>
+          <span class="wax-seal">M</span>
+        </button>
+
+        <p class="hint">Tap the envelope to open the letter</p>
+        <button class="btn-outline-soft mt-3" id="openFeedback2"><svg class="ic"><use href="#i-heart"/></svg>Leave feedback</button>
+      </div>
+
+      <!-- LETTER -->
+      <article class="letter-card" id="letterCard" aria-hidden="true">
+        <div class="letter-inner" id="letterInner">
+          <p class="letter-date">Before 2026 ends</p>
+          <p class="salutation">Hey,</p>
+
+          <p class="greet-p"><svg class="ic ic-lg"><use href="#i-gift"/></svg><span>Belated Merry Christmas, and Happy New Year. I hope the holidays were kind to you, and that the year ahead is gentle with you.</span></p>
+
+          <p>I’ve been sitting with the way things ended, and I owe you more than silence. I hurt your feelings, and I’m sorry. Not the kind of sorry that comes with an excuse attached — just an honest one. You deserved more care from me than I gave you in that moment.</p>
+
+          <p>I’ve thought about it enough to see that the impact mattered more than my intention. Whatever I was feeling or going through doesn’t erase how my words or actions landed with you. I take responsibility for that.</p>
+
+          <div class="appreciation-panel">
+            <svg class="tulip-bouquet" viewBox="0 0 110 130" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+              <g stroke-linecap="round" fill="none">
+                <path d="M30 128 C32 100 34 80 34 58" stroke="#1f5a42" stroke-width="3"/>
+                <path d="M55 128 C55 100 55 70 55 40" stroke="#1f5a42" stroke-width="3"/>
+                <path d="M80 128 C78 100 76 82 76 62" stroke="#1f5a42" stroke-width="3"/>
+                <path d="M55 125 C40 110 30 100 24 88" stroke="#5b8c75" stroke-width="3"/>
+                <path d="M55 125 C70 110 82 100 90 90" stroke="#5b8c75" stroke-width="3"/>
+              </g>
+              <path d="M22 42 C20 56 26 64 34 64 C42 64 48 56 46 42 L40 48 L34 38 L28 48 Z" fill="#2f7d5a"/>
+              <path d="M43 18 C41 34 47 42 55 42 C63 42 69 34 67 18 L61 25 L55 14 L49 25 Z" fill="#a9c4b5"/>
+              <path d="M64 46 C62 60 68 68 76 68 C84 68 90 60 88 46 L82 52 L76 42 L70 52 Z" fill="#0f3d2e"/>
+            </svg>
+
+            <p class="section-label">What I appreciated</p>
+            <h2 class="section-title">The parts of you I don’t want to forget</h2>
+            <p>One thing I don’t want lost in the apology is how much I appreciated you. I appreciated the way you listened — really listened — even when I was not making it easy. I appreciated your patience on days I was distracted, and the way your laugh could change the temperature of a room.</p>
+            <p>I appreciated how safe it felt to be honest with you, and how you made space for the parts of me I usually kept quiet. I also appreciated the ordinary things — the conversations that had no purpose, the comfortable silences, and the way you made small moments feel worth remembering.</p>
+            <p>I’ll cherish the short moments we had, even the ones that ended too soon. I’m not saying those things to soften the ending or to ask you to remember me fondly. I’m saying them because they were true, and because appreciation should not disappear just because an apology is needed.</p>
+          </div>
+
+          <div class="tulip-divider" aria-hidden="true">
+            <svg viewBox="0 0 140 50" xmlns="http://www.w3.org/2000/svg">
+              <path d="M10 26 H56 M84 26 H130" stroke="#a9c4b5" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M70 48 V26" stroke="#1f5a42" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M70 40 C62 38 58 34 56 30 M70 40 C78 38 82 34 84 30" stroke="#5b8c75" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <path d="M60 10 C59 20 63 26 70 26 C77 26 81 20 80 10 L75 14 L70 6 L65 14 Z" fill="#2f7d5a"/>
+            </svg>
+          </div>
+
+          <p class="section-label">What I’m taking with me</p>
+          <p>I’m taking the lesson that care has to be shown in the small moments, not just felt. I’m taking the reminder that words can outlive the mood they were spoken in. I made mistakes, with you and with other people too, but I learned from them and I’m taking each one as a lesson. And I’m taking the good memories without trying to make them heavier than they need to be.</p>
+
+          <div class="year-panel">
+            <p class="section-label">What I’m promising</p>
+            <h2 class="section-title">Before this year ends, with 2027 coming</h2>
+            <p>I don’t know what the new year will bring for us, or if it brings anything at all. But I’d rather begin it honest than carry this unsaid. So here is what I’m choosing, with no assurance and no demands.</p>
+
+            <ul class="vows">
+              <li class="vow"><span class="vow-ic"><svg class="ic"><use href="#i-heart"/></svg></span><p>I can’t forget you, no matter what. And I’ll love you, no matter what.</p></li>
+              <li class="vow"><span class="vow-ic"><svg class="ic"><use href="#i-eye"/></svg></span><p>I’ll admire you from afar, quietly, without asking you for anything.</p></li>
+              <li class="vow"><span class="vow-ic"><svg class="ic"><use href="#i-shield"/></svg></span><p>I’ll support you secretly, in quiet ways you never have to notice or answer.</p></li>
+              <li class="vow"><span class="vow-ic"><svg class="ic"><use href="#i-clock"/></svg></span><p>I’ll wait for you no matter what, even if we can’t talk or have a conversation.</p></li>
+              <li class="vow"><span class="vow-ic"><svg class="ic"><use href="#i-spark"/></svg></span><p>Even if it hurts me, and even with no assurance, I’ll do it, because I genuinely love you.</p></li>
+              <li class="vow"><span class="vow-ic"><svg class="ic"><use href="#i-sprout"/></svg></span><p>I’ll fix myself first, because you deserve a better version of me than the one you met.</p></li>
+              <li class="vow"><span class="vow-ic"><svg class="ic"><use href="#i-gem"/></svg></span><p>I’ll cherish the short moments we had, however brief they were.</p></li>
+              <li class="vow"><span class="vow-ic"><svg class="ic"><use href="#i-book"/></svg></span><p>I made mistakes, but I learned from them, and I’m taking them as lessons.</p></li>
+              <li class="vow"><span class="vow-ic"><svg class="ic"><use href="#i-smile"/></svg></span><p>If it’s not me anymore, I’d rather stay single and watch you be happy with someone else.</p></li>
+              <li class="vow"><span class="vow-ic"><svg class="ic"><use href="#i-leaf"/></svg></span><p>And if it isn’t you, I’d rather be single forever. <em>Hindi na lang</em>.</p></li>
+            </ul>
+          </div>
+
+          <div class="pullquote">
+            <svg class="ic" aria-hidden="true"><use href="#i-quote"/></svg>
+            <p>Maybe we can’t talk anymore, but always remember that there’s someone who secretly admires you from afar.</p>
+            <p>I know you said no. There’s no longer an us, and you’ll go through this chapter in your own way. But please, please, let me admire you from afar. And if even that ever feels like too much for you, I’ll understand and step back.</p>
+          </div>
+
+          <div class="year-panel">
+            <p class="section-label">What I’m focusing on</p>
+            <h2 class="section-title">My goals, for now</h2>
+            <p>For now, I’m focusing on my goals in life: building a stable job, healing, and growing. I’m not entertaining anyone else, because I can’t give my heart halfway.</p>
+            <div class="goals">
+              <div class="goal-card"><span class="vow-ic"><svg class="ic"><use href="#i-briefcase"/></svg></span><b>Stable job</b><span>Building steady ground</span></div>
+              <div class="goal-card"><span class="vow-ic"><svg class="ic"><use href="#i-sprout"/></svg></span><b>Healing</b><span>Becoming steadier</span></div>
+              <div class="goal-card"><span class="vow-ic"><svg class="ic"><use href="#i-target"/></svg></span><b>Life goals</b><span>One step at a time</span></div>
+            </div>
+          </div>
+
+          <p>None of this is pressure. You don’t owe me an answer, a reply, or a second chance. I’m only telling you where my heart is, so that if you ever look back, you’ll know it was real.</p>
+
+          <p>I hope you’re doing well. I hope the people around you make you feel valued and at ease. And I hope, in time, the hurt I caused becomes a smaller thing than it is right now.</p>
+
+          <p>Thank you for the good parts. I’ll keep those with me, and I’ll carry the lesson from the rest.</p>
+
+          <p>Before this year ends, and with 2027 coming, I wanted to leave you an honest apology, a little gratitude, and the truth that I genuinely love you. Whatever the new year holds, I’ll be working on myself, and I’ll be here, quietly, admiring you from afar.</p>
+
+          <div class="festive"><svg class="ic"><use href="#i-gift"/></svg><span>Merry Christmas</span><svg class="ic"><use href="#i-spark"/></svg><span>Happy New Year</span><svg class="ic"><use href="#i-pine"/></svg></div>
+
+          <p class="closing">Take care of yourself,<br><span>— PAUL</span></p>
+
+          <div class="letter-footer">
+            <span>No pressure.</span>
+            <span>Just honest.</span>
+          </div>
+        </div>
+      </article>
+
+      <div class="letter-actions d-none" id="letterActions">
+        <button class="btn-soft" id="closeLetter">Fold the letter</button>
+        <button class="btn-soft" id="copyLetter"><svg class="ic"><use href="#i-copy"/></svg><span>Copy letter</span></button>
+        <button class="btn-soft" id="printLetter"><svg class="ic"><use href="#i-print"/></svg>Print</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Folder modal -->
+  <div class="modal-layer" id="folderModal" role="dialog" aria-modal="true" aria-labelledby="fmTitle">
+    <div class="modal-card" id="fmCard">
+      <div class="modal-head">
+        <span class="mh-name" id="fmHead"></span>
+        <button class="icon-btn" data-close aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <h2 class="modal-title" id="fmTitle"></h2>
+        <button class="copy-btn" id="fmCopy"><svg class="ic"><use href="#i-copy"/></svg><span>Copy</span></button>
+        <div class="msg" id="fmMsg"></div>
+        <div class="feedback-box">
+          <p class="fb-label">How did this land?</p>
+          <div class="reactions" id="fmReactions"></div>
+          <textarea class="field" id="fmNote" rows="2" maxlength="500" placeholder="Leave a note (optional)"></textarea>
+          <div class="fb-row">
+            <span class="fb-status" id="fmStatus"></span>
+            <button class="btn-solid" id="fmSend"><svg class="ic"><use href="#i-send"/></svg>Send</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="icon-btn" id="fmPrev" aria-label="Previous folder"><svg class="ic"><use href="#i-left"/></svg></button>
+        <span class="counter" id="fmCounter"></span>
+        <button class="icon-btn" id="fmNext" aria-label="Next folder"><svg class="ic"><use href="#i-right"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- General feedback modal -->
+  <div class="modal-layer" id="feedbackModal" role="dialog" aria-modal="true" aria-labelledby="gfTitle">
+    <div class="modal-card" style="--fc:#0f3d2e; --ft:#ffffff">
+      <div class="modal-head">
+        <span class="mh-name"><svg class="ic ic-lg"><use href="#i-mail"/></svg>Feedback</span>
+        <button class="icon-btn" data-close aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <h2 class="modal-title" id="gfTitle">Tell me how this felt</h2>
+        <div id="gfForm">
+          <p class="fb-label">Rating</p>
+          <div class="stars" id="gfStars"></div>
+          <label class="field-label" for="gfMsg">Your message</label>
+          <textarea class="field" id="gfMsg" rows="4" maxlength="800" placeholder="Anything you'd like to say..."></textarea>
+          <label class="field-label" for="gfName">Name (optional)</label>
+          <input class="field" id="gfName" type="text" maxlength="60" placeholder="Anonymous">
+          <div class="fb-row">
+            <span class="fb-status" id="gfStatus"></span>
+            <button class="btn-solid" id="gfSend"><svg class="ic"><use href="#i-send"/></svg>Submit</button>
+          </div>
+        </div>
+        <p id="gfThanks" class="fb-status" style="display:none;font-size:.95rem;padding-bottom:1rem"><svg class="ic"><use href="#i-check"/></svg>Thank you. Your feedback was saved.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wishes modal -->
+  <div class="modal-layer" id="wishModal" role="dialog" aria-modal="true" aria-labelledby="wsTitle">
+    <div class="modal-card" style="--fc:#2f7d5a; --ft:#ffffff">
+      <div class="modal-head">
+        <span class="mh-name"><svg class="ic ic-lg"><use href="#i-star"/></svg>Wishes for 2027</span>
+        <button class="icon-btn" data-close aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <h2 class="modal-title" id="wsTitle">What do you hope for next year?</h2>
+        <textarea class="field" id="wsText" rows="2" maxlength="200" placeholder="Write a wish..."></textarea>
+        <div class="fb-row">
+          <span class="fb-status" id="wsStatus"></span>
+          <button class="btn-solid" id="wsAdd"><svg class="ic"><use href="#i-spark"/></svg>Add wish</button>
+        </div>
+        <ul class="wish-list" id="wsList"></ul>
+      </div>
+    </div>
+  </div>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@5/dist/email.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    (function () {
+      // Set to your own URL to also POST feedback as JSON (optional)
+      const FEEDBACK_ENDPOINT = '';
+
+      // EMAILJS: fill these in from your EmailJS dashboard
+      const EMAILJS_CFG = {
+        publicKey: 'x9dhzR41y1Wx1zePA',
+        serviceId: 'service_yhlix4r',
+        templateId: 'template_hw85q7i'
+      };
+      const emailReady = !!(window.emailjs && EMAILJS_CFG.publicKey && EMAILJS_CFG.publicKey.indexOf('YOUR_') !== 0);
+      if (emailReady) emailjs.init({ publicKey: EMAILJS_CFG.publicKey });
+
+      // "Panaginip" by nicole. The player tries each upload in order until one can be embedded.
+      const VIDEO_IDS = ['mJmA9fI7Fj8', 'tHJyXh5z1A8', '4B87HHDfCLI', 'HoU1k2oW3W4', 'Vv9wJT1cVsU'];
+
+      const $ = (id) => document.getElementById(id);
+      const ic = (n, cls) => '<svg class="ic ' + (cls || '') + '" aria-hidden="true"><use href="#i-' + n + '"/></svg>';
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+      function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+      function loadJSON(k, d) { try { return JSON.parse(load(k)) || d; } catch (e) { return d; } }
+
+      const wrap = $('envelopeWrap'), card = $('letterCard');
+      const openBtn = $('openLetter'), closeBtn = $('closeLetter');
+      const actions = $('letterActions'), nightBtn = $('toggleNight');
+      const progress = $('progressBar');
+
+      // ---------- Day / Night (default: day) ----------
+      function setNight(on) {
+        document.body.classList.toggle('night', on);
+        nightBtn.setAttribute('aria-pressed', on);
+        nightBtn.innerHTML = ic(on ? 'sun' : 'moon') + '<span class="lbl">' + (on ? 'Day' : 'Night') + '</span>';
+        store('themeMode', on ? 'night' : 'day');
+      }
+      nightBtn.addEventListener('click', function () { setNight(!document.body.classList.contains('night')); });
+      setNight(load('themeMode') === 'night');
+
+      // ---------- Data ----------
+      const FOLDERS = [
+        { id: 'pine', name: 'Pine', color: '#0f3d2e', ft: '#ffffff', icon: 'pine', title: 'My apology', p: [
+          "I keep coming back to how easily I could have chosen differently. A gentler word, a longer pause, a moment of asking how you were really feeling instead of protecting myself. I didn’t do any of that, and you were the one who carried the weight of it.",
+          "I don’t want to explain it away or turn it into a story where I come out looking better. You were hurt, and I was part of why. That is the plain truth, and I’m not going to dress it up. I’m sorry, fully and without conditions.",
+          "What I wish most is that you had felt cared for right up to the end. You didn’t, and I understand why. I can’t undo it, but I can say it clearly, so you never have to wonder whether I knew." ] },
+        { id: 'forest', name: 'Forest', color: '#1f5a42', ft: '#ffffff', icon: 'ear', title: 'How you listened', p: [
+          "Most people wait for their turn to talk. You didn’t. You let me stumble through half-finished thoughts, and you stayed with me until I found what I was trying to say. That kind of attention is rare, and I don’t think I told you often enough.",
+          "There were days I was short with you, distracted, or buried in my own head, and you still asked the next question. You still remembered the small detail I mentioned a week earlier. It made me feel seen, not managed.",
+          "If I could keep one thing from knowing you, it would be that example: listening as a form of kindness. I’ll try to offer it to other people the way you offered it to me." ] },
+        { id: 'emerald', name: 'Emerald', color: '#2f7d5a', ft: '#ffffff', icon: 'cup', title: 'Your laugh', p: [
+          "Your laugh had a way of rearranging a room. A tense afternoon could loosen up in a second, and a heavy mood could lift without anyone saying why. I noticed it more than I ever mentioned.",
+          "It wasn’t only the sound. It was how freely you gave it, and how it made everyone around you feel a little lighter and a little more themselves. Some of my favorite memories are just me trying to be the reason for it.",
+          "I hope you’re laughing like that often now. I hope the people near you know how lucky they are to hear it." ] },
+        { id: 'sage', name: 'Sage', color: '#5b8c75', ft: '#ffffff', icon: 'heart', title: 'No matter what', p: [
+          "I can’t forget you, no matter what. I’ve tried to picture my days without you in them, and every time I end up back at the small things: your voice, your patience, the way you made things feel okay. And I’ll love you, no matter what, even from far away, even without a reply.",
+          "If it’s not me anymore, I’d rather stay single and watch you be happy with someone else than ask you to be anything less than happy. I mean that without bitterness. Your happiness matters more to me than my place in it. I’ll support you secretly, in quiet ways you never have to notice.",
+          "I know you said no. There’s no longer an us, and you’ll go through this chapter in your own way. But please, please, let me admire you from afar. Maybe we can’t talk anymore, but always remember there’s someone who secretly admires you. And if it isn’t you, I’d rather be single forever. Hindi na lang." ] },
+        { id: 'mint', name: 'Mint', color: '#a9c4b5', ft: '#0f3d2e', icon: 'gem', title: 'The short moments', p: [
+          "I’ll cherish the short moments we had. They were brief, but they were real, and they taught me more about care than a lot of longer things ever did.",
+          "I made mistakes, with you and with other people too. I won’t pretend I didn’t. But I learned from them, and I’m taking each one as a lesson, not as a reason to hide.",
+          "I don’t want to be remembered for the worst of it. I only want what was good to stay good, and the rest to turn into something I do better next time." ] },
+        { id: 'mist', name: 'Mist', color: '#e3ede7', ft: '#0f3d2e', icon: 'target', title: 'Fixing myself first', p: [
+          "Before I ask anything of anyone, I owe it to you and to myself to become steadier. I’ll fix myself first: how I speak when I’m tired, how I listen when I’m afraid, how I stay when things get hard.",
+          "For now, I’m focusing on my goals in life: a stable job, steady habits, a calmer mind. I’m not entertaining anyone else, not because I’m waiting for a promise, but because I can’t give my heart halfway.",
+          "Even if it hurts me, and even with no assurance, I’ll keep doing the work, because I genuinely love you and because it’s the right work to do. When 2027 arrives, I want to meet it as someone who has grown." ] }
+      ];
+
+      const REACTIONS = [
+        { key: 'moved', label: 'Moved me', icon: 'heart' },
+        { key: 'comfort', label: 'Comforting', icon: 'smile' },
+        { key: 'thanks', label: 'Thank you', icon: 'spark' }
+      ];
+
+      // ---------- Feedback storage + EMAILJS ----------
+      // Always saves locally first. Returns a promise: true if emailed, false if not.
+      function saveFeedback(entry) {
+        entry.ts = new Date().toISOString();
+        const log = loadJSON('feedbackLog', []);
+        log.push(entry);
+        store('feedbackLog', JSON.stringify(log));
+
+        if (FEEDBACK_ENDPOINT) {
+          fetch(FEEDBACK_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entry) }).catch(function () {});
+        }
+
+        // EMAILJS
+        if (!emailReady) return Promise.resolve(false);
+        const reactionLabel = (REACTIONS.filter(function (r) { return r.key === entry.reaction; })[0] || {}).label;
+        const params = {
+          type: entry.type,
+          folder: entry.folder || '-',
+          reaction: reactionLabel || entry.reaction || 'none',
+          rating: entry.rating ? entry.rating + ' / 5' : 'not given',
+          name: entry.name || 'Anonymous',
+          message: entry.note || entry.message || '(no message)',
+          sent_at: new Date(entry.ts).toLocaleString()
+        };
+        return emailjs.send(EMAILJS_CFG.serviceId, EMAILJS_CFG.templateId, params)
+          .then(function () { return true; })
+          .catch(function (err) { console.error('EmailJS failed:', err && err.text ? err.text : err); return false; });
+      }
+
+      // ---------- Falling leaves ----------
+      const leafBox = document.querySelector('.petals');
+      if (!reduce) {
+        const kinds = [['leaf', ''], ['snow', 'snow'], ['fall', 'sage'], ['snow', 'snow'], ['sprout', ''], ['fall', 'sage']];
+        for (let i = 0; i < 18; i++) {
+          const k = kinds[i % kinds.length];
+          const p = document.createElement('span');
+          p.className = 'petal ' + k[1];
+          p.innerHTML = ic(k[0]);
+          p.style.left = Math.random() * 100 + '%';
+          p.style.fontSize = (12 + Math.random() * 14) + 'px';
+          p.style.animationDuration = 12 + Math.random() * 14 + 's';
+          p.style.animationDelay = -Math.random() * 24 + 's';
+          p.style.setProperty('--drift', (Math.random() * 140 - 70) + 'px');
+          leafBox.appendChild(p);
+        }
+      }
+
+      // ---------- Greeting lights (soft greens) ----------
+      const lightColors = ['#0f3d2e', '#5b8c75', '#a9c4b5', '#1f5a42', '#8fb5a2', '#2f7d5a'];
+      const lightsEl = $('lights');
+      for (let i = 0; i < 14; i++) {
+        const b = document.createElement('i');
+        b.style.setProperty('--lc', lightColors[i % lightColors.length]);
+        b.style.setProperty('--d', (i * 0.23) + 's');
+        lightsEl.appendChild(b);
+      }
+
+      // ---------- Celebration particles (no glow) ----------
+      const cv = $('fx'), ctx = cv.getContext('2d');
+      let parts = [], raf = null;
+      const FX_DAY = ['#0f3d2e', '#1f5a42', '#2f7d5a', '#5b8c75', '#8fb5a2'];
+      const FX_NIGHT = ['#ffffff', '#e9f3ee', '#cfe6d9', '#a9c4b5', '#8fb5a2'];
+      function sizeCv() { cv.width = window.innerWidth; cv.height = window.innerHeight; }
+      sizeCv();
+      window.addEventListener('resize', sizeCv);
+
+      function burst(x, y, n) {
+        n = n || 60;
+        const pal = document.body.classList.contains('night') ? FX_NIGHT : FX_DAY;
+        for (let i = 0; i < n; i++) {
+          const a = Math.random() * Math.PI * 2, s = 1.5 + Math.random() * 4.5;
+          parts.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, decay: .012 + Math.random() * .014, size: 1.5 + Math.random() * 2, c: pal[Math.floor(Math.random() * pal.length)] });
+        }
+        if (!raf) raf = requestAnimationFrame(tick);
+      }
+      function tick() {
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        parts = parts.filter(function (p) { return p.life > 0; });
+        parts.forEach(function (p) {
+          p.x += p.vx; p.y += p.vy; p.vy += .05; p.vx *= .99; p.life -= p.decay;
+          ctx.globalAlpha = Math.max(p.life, 0);
+          ctx.fillStyle = p.c;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+        if (parts.length) raf = requestAnimationFrame(tick);
+        else { raf = null; ctx.clearRect(0, 0, cv.width, cv.height); }
+      }
+      function fireworks(count) {
+        if (reduce) return;
+        for (let i = 0; i < (count || 6); i++) {
+          setTimeout(function () {
+            burst(window.innerWidth * (.15 + Math.random() * .7), window.innerHeight * (.15 + Math.random() * .4), 70);
+          }, i * 380);
+        }
+      }
+
+      const greeting = $('greeting');
+      greeting.addEventListener('click', function () { fireworks(4); });
+      greeting.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fireworks(4); } });
+
+      // ---------- Countdown to 2027 ----------
+      const target = new Date(2027, 0, 1, 0, 0, 0);
+      const pad = (n) => String(n).padStart(2, '0');
+      let arrived = false;
+      function tickCountdown() {
+        const diff = target - new Date();
+        if (diff <= 0) {
+          $('cdD').textContent = $('cdH').textContent = $('cdM').textContent = $('cdS').textContent = '00';
+          $('cdLabel').textContent = 'Happy New Year';
+          $('cdNote').textContent = '2027 is here. A new year, and a quieter, steadier me.';
+          if (!arrived) { arrived = true; fireworks(8); }
+          return;
+        }
+        const s = Math.floor(diff / 1000);
+        $('cdD').textContent = pad(Math.floor(s / 86400));
+        $('cdH').textContent = pad(Math.floor((s % 86400) / 3600));
+        $('cdM').textContent = pad(Math.floor((s % 3600) / 60));
+        $('cdS').textContent = pad(s % 60);
+        $('cdNote').textContent = s < 86400 ? 'Less than a day until 2027.' : 'Almost a new year.';
+      }
+      tickCountdown();
+      setInterval(tickCountdown, 1000);
+      $('celebrate').addEventListener('click', function () { fireworks(6); });
+
+      // ---------- Text size ----------
+      const SIZES = [1, 1.12, 1.25, .92];
+      let sizeIdx = parseInt(load('sizeIdx') || '0', 10) || 0;
+      function applySize() { document.documentElement.style.setProperty('--scale', SIZES[sizeIdx]); store('sizeIdx', sizeIdx); }
+      applySize();
+      $('textSize').addEventListener('click', function () { sizeIdx = (sizeIdx + 1) % SIZES.length; applySize(); });
+
+      // ---------- Background music: "Panaginip" by nicole ----------
+      let yt = null, ytReady = false, unlocked = false, playing = false, vidIdx = 0, failed = false;
+      const isFile = location.protocol === 'file:';
+      const np = $('nowPlaying'), npVol = $('npVol'), npStatus = $('npStatus'), npChip = $('npChip');
+      npVol.value = load('vol') || 60;
+
+      function refreshStatus() {
+        np.classList.toggle('paused', !playing);
+        if (failed) { npStatus.textContent = isFile ? 'Host the page online for music' : 'Unavailable. Use the link'; return; }
+        if (!playing) npStatus.textContent = unlocked ? 'Loading...' : 'nicole';
+        else npStatus.textContent = unlocked ? 'Now playing' : 'Tap anywhere for sound';
+      }
+      refreshStatus();
+
+      function applyAudio() {
+        if (!ytReady || !yt) return;
+        const v = parseInt(npVol.value, 10);
+        if (v > 0) { yt.unMute(); yt.setVolume(v); } else { yt.mute(); }
+      }
+
+      function unlockAudio() {
+        if (unlocked) return;
+        unlocked = true;
+        ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(function (ev) { document.removeEventListener(ev, unlockAudio, true); });
+        if (ytReady && yt) { applyAudio(); yt.playVideo(); }
+        refreshStatus();
+        setTimeout(function () { if (!playing && !failed) npChip.hidden = false; }, 2500);
+      }
+      ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(function (ev) { document.addEventListener(ev, unlockAudio, true); });
+
+      npChip.addEventListener('click', function (e) {
+        e.stopPropagation();
+        unlocked = true;
+        if (ytReady && yt) { applyAudio(); yt.playVideo(); }
+        npChip.hidden = true;
+        refreshStatus();
+      });
+
+      function nextVideo() {
+        vidIdx++;
+        if (vidIdx < VIDEO_IDS.length && yt) { yt.loadVideoById(VIDEO_IDS[vidIdx]); }
+        else { failed = true; playing = false; npChip.hidden = true; refreshStatus(); }
+      }
+
+      const playerVars = { autoplay: 1, mute: 1, controls: 0, playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3 };
+      if (/^https?:$/.test(location.protocol)) playerVars.origin = location.origin;
+
+      window.onYouTubeIframeAPIReady = function () {
+        yt = new YT.Player('ytPlayer', {
+          width: '200', height: '200', videoId: VIDEO_IDS[0], playerVars: playerVars,
+          events: {
+            onReady: function () {
+              ytReady = true;
+              yt.mute();
+              yt.playVideo();
+              if (unlocked) { applyAudio(); yt.playVideo(); }
+            },
+            onStateChange: function (e) {
+              if (e.data === YT.PlayerState.PLAYING) {
+                playing = true;
+                if (unlocked) { applyAudio(); npChip.hidden = true; }
+              } else if (e.data === YT.PlayerState.ENDED) {
+                yt.seekTo(0); yt.playVideo();
+              } else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.CUED) {
+                playing = false;
+              }
+              refreshStatus();
+            },
+            onAutoplayBlocked: function () { if (unlocked) npChip.hidden = false; },
+            onError: function () { nextVideo(); }
+          }
+        });
+      };
+      const ytScript = document.createElement('script');
+      ytScript.src = 'https://www.youtube.com/iframe_api';
+      ytScript.async = true;
+      ytScript.onerror = function () { failed = true; refreshStatus(); };
+      document.head.appendChild(ytScript);
+      setTimeout(function () { if (!ytReady) { failed = true; refreshStatus(); } }, 9000);
+
+      npVol.addEventListener('input', function () {
+        store('vol', npVol.value);
+        if (!unlocked) unlockAudio();
+        applyAudio();
+        if (ytReady && yt && !playing) yt.playVideo();
+      });
+
+      // ---------- Folders grid ----------
+      const grid = $('folders');
+      let seen = loadJSON('seenFolders', []);
+      const countEl = $('folderCount'), allDone = $('allDone');
+
+      FOLDERS.forEach(function (f, i) {
+        const b = document.createElement('button');
+        b.className = 'folder';
+        b.style.setProperty('--fc', f.color);
+        b.style.setProperty('--ft', f.ft);
+        b.dataset.id = f.id;
+        b.innerHTML =
+          '<span class="folder-tab"></span>' +
+          '<span class="folder-body">' +
+            '<span class="folder-top"><span class="folder-name">' + f.name + '</span><span class="folder-check">' + ic('check') + '</span></span>' +
+            '<span class="folder-title"><span class="folder-badge">' + ic(f.icon, 'ic-lg') + '</span><span>' + f.title + '</span></span>' +
+          '</span>';
+        b.addEventListener('click', function () { openFolder(i, b); });
+        grid.appendChild(b);
+      });
+
+      function updateCount(celebrateIfDone) {
+        grid.querySelectorAll('.folder').forEach(function (b) { b.classList.toggle('seen', seen.indexOf(b.dataset.id) > -1); });
+        countEl.textContent = seen.length + ' of 6 opened';
+        const done = seen.length >= 6;
+        const wasHidden = allDone.hidden;
+        allDone.hidden = !done;
+        if (celebrateIfDone && done && wasHidden) setTimeout(function () { fireworks(4); }, 400);
+      }
+      updateCount(false);
+
+      // ---------- Modal helpers ----------
+      let lastOpener = null;
+      function showModal(layer, opener) {
+        lastOpener = opener || document.activeElement;
+        layer.classList.add('show');
+        document.body.classList.add('modal-open');
+        const c = layer.querySelector('[data-close]');
+        if (c) c.focus();
+      }
+      function hideModal(layer) {
+        layer.classList.remove('show');
+        if (!document.querySelector('.modal-layer.show')) document.body.classList.remove('modal-open');
+        if (lastOpener && lastOpener.focus) lastOpener.focus();
+      }
+      document.querySelectorAll('.modal-layer').forEach(function (layer) {
+        layer.addEventListener('click', function (e) {
+          if (e.target === layer || e.target.closest('[data-close]')) hideModal(layer);
+        });
+      });
+
+      // ---------- Folder modal ----------
+      const fm = $('folderModal'), fmCard = $('fmCard');
+      let cur = 0, chosenReaction = null;
+      const reactionsStore = loadJSON('reactions', {});
+
+      function renderReactions(id) {
+        const box = $('fmReactions');
+        box.innerHTML = '';
+        chosenReaction = reactionsStore[id] || null;
+        REACTIONS.forEach(function (r) {
+          const b = document.createElement('button');
+          b.className = 'react-btn' + (chosenReaction === r.key ? ' active' : '');
+          b.innerHTML = ic(r.icon) + '<span>' + r.label + '</span>';
+          b.addEventListener('click', function () {
+            chosenReaction = chosenReaction === r.key ? null : r.key;
+            box.querySelectorAll('.react-btn').forEach(function (x) { x.classList.remove('active'); });
+            if (chosenReaction) b.classList.add('active');
+          });
+          box.appendChild(b);
+        });
+      }
+
+      function openFolder(i, opener) {
+        cur = i;
+        const f = FOLDERS[i];
+        fmCard.style.setProperty('--fc', f.color);
+        fmCard.style.setProperty('--ft', f.ft);
+        $('fmHead').innerHTML = ic(f.icon, 'ic-lg') + '<span>' + f.name + '</span>';
+        $('fmTitle').textContent = f.title;
+        const msg = $('fmMsg');
+        msg.innerHTML = '';
+        f.p.forEach(function (t) { const p = document.createElement('p'); p.textContent = t; msg.appendChild(p); });
+        renderReactions(f.id);
+        $('fmNote').value = '';
+        $('fmStatus').innerHTML = '';
+        $('fmSend').disabled = false;
+        $('fmCounter').textContent = (i + 1) + ' / ' + FOLDERS.length;
+        $('fmPrev').disabled = i === 0;
+        $('fmNext').disabled = i === FOLDERS.length - 1;
+        $('fmCopy').querySelector('span').textContent = 'Copy';
+        fmCard.scrollTop = 0;
+
+        if (seen.indexOf(f.id) === -1) {
+          seen.push(f.id);
+          store('seenFolders', JSON.stringify(seen));
+          updateCount(true);
+        }
+        if (!fm.classList.contains('show')) showModal(fm, opener);
+      }
+
+      $('fmPrev').addEventListener('click', function () { if (cur > 0) openFolder(cur - 1); });
+      $('fmNext').addEventListener('click', function () { if (cur < FOLDERS.length - 1) openFolder(cur + 1); });
+
+      $('fmCopy').addEventListener('click', function () {
+        const f = FOLDERS[cur];
+        const label = $('fmCopy').querySelector('span');
+        const done = function () { label.textContent = 'Copied'; setTimeout(function () { label.textContent = 'Copy'; }, 1500); };
+        if (navigator.clipboard) navigator.clipboard.writeText(f.title + '\n\n' + f.p.join('\n\n')).then(done).catch(function () {});
+        else done();
+      });
+
+      // EMAILJS: folder feedback
+      $('fmSend').addEventListener('click', function () {
+        const btn = this;
+        const note = $('fmNote').value.trim();
+        const status = $('fmStatus');
+        if (!chosenReaction && !note) { status.textContent = 'Pick a reaction or write a note first.'; return; }
+        const f = FOLDERS[cur];
+        if (chosenReaction) reactionsStore[f.id] = chosenReaction; else delete reactionsStore[f.id];
+        store('reactions', JSON.stringify(reactionsStore));
+
+        btn.disabled = true;
+        status.textContent = 'Sending...';
+        saveFeedback({ type: 'folder', folder: f.id, reaction: chosenReaction, note: note }).then(function (emailed) {
+          status.innerHTML = ic('check') + (emailed ? ' Sent. Thank you.' : ' Saved. Thank you.');
+          $('fmNote').value = '';
+          setTimeout(function () { btn.disabled = false; }, 2000);
+        });
+      });
+
+      // ---------- General feedback modal ----------
+      const gf = $('feedbackModal');
+      let rating = 0;
+      const starsBox = $('gfStars');
+      for (let s = 1; s <= 5; s++) {
+        const b = document.createElement('button');
+        b.className = 'star-btn';
+        b.setAttribute('aria-label', s + ' star' + (s > 1 ? 's' : ''));
+        b.innerHTML = ic('star');
+        b.addEventListener('click', function () { rating = s; paintStars(); });
+        starsBox.appendChild(b);
+      }
+      function paintStars() {
+        starsBox.querySelectorAll('.star-btn .ic').forEach(function (el, idx) { el.classList.toggle('on', idx < rating); });
+      }
+      function openGeneral(opener) {
+        rating = 0; paintStars();
+        $('gfMsg').value = ''; $('gfName').value = ''; $('gfStatus').textContent = '';
+        $('gfSend').disabled = false;
+        $('gfForm').style.display = '';
+        $('gfThanks').style.display = 'none';
+        showModal(gf, opener);
+      }
+      $('openFeedback').addEventListener('click', function (e) { openGeneral(e.currentTarget); });
+      $('openFeedback2').addEventListener('click', function (e) { openGeneral(e.currentTarget); });
+
+      // EMAILJS: general feedback
+      $('gfSend').addEventListener('click', function () {
+        const btn = this;
+        const msg = $('gfMsg').value.trim();
+        if (!rating && !msg) { $('gfStatus').textContent = 'Add a rating or a message first.'; return; }
+        btn.disabled = true;
+        $('gfStatus').textContent = 'Sending...';
+        saveFeedback({ type: 'general', rating: rating, message: msg, name: $('gfName').value.trim() || 'Anonymous' }).then(function () {
+          $('gfForm').style.display = 'none';
+          $('gfThanks').style.display = 'inline-flex';
+          $('gfStatus').textContent = '';
+        });
+      });
+
+      // ---------- Wishes for 2027 ----------
+      const wm = $('wishModal');
+      let wishes = loadJSON('wishes2027', []);
+      function renderWishes() {
+        const ul = $('wsList');
+        ul.innerHTML = '';
+        if (!wishes.length) {
+          const li = document.createElement('li');
+          li.className = 'wish-empty'; li.style.border = '0'; li.style.background = 'none';
+          li.textContent = 'No wishes yet.';
+          ul.appendChild(li);
+          return;
+        }
+        wishes.forEach(function (w, i) {
+          const li = document.createElement('li');
+          const t = document.createElement('span'); t.textContent = w;
+          const b = document.createElement('button');
+          b.setAttribute('aria-label', 'Remove wish'); b.innerHTML = ic('close');
+          b.addEventListener('click', function () {
+            wishes.splice(i, 1);
+            store('wishes2027', JSON.stringify(wishes));
+            renderWishes();
+          });
+          li.appendChild(t); li.appendChild(b); ul.appendChild(li);
+        });
+      }
+      $('openWish').addEventListener('click', function (e) {
+        $('wsText').value = ''; $('wsStatus').textContent = '';
+        renderWishes();
+        showModal(wm, e.currentTarget);
+      });
+      $('wsAdd').addEventListener('click', function () {
+        const v = $('wsText').value.trim();
+        if (!v) { $('wsStatus').textContent = 'Write a wish first.'; return; }
+        wishes.unshift(v);
+        store('wishes2027', JSON.stringify(wishes));
+        $('wsText').value = '';
+        $('wsStatus').innerHTML = ic('check') + ' Added.';
+        renderWishes();
+        burst(window.innerWidth / 2, window.innerHeight / 2, 40);
+      });
+
+      // ---------- Scroll reveal inside letter ----------
+      const revealEls = document.querySelectorAll('.letter-inner > p, .letter-inner .section-title, .year-panel > p, .appreciation-panel, .year-panel, .pullquote, .vow, .goal-card, .festive, .letter-footer');
+      if ('IntersectionObserver' in window && !reduce) {
+        const io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+        }, { threshold: .12 });
+        revealEls.forEach(function (el, i) {
+          el.classList.add('reveal');
+          if (el.classList.contains('vow')) el.style.transitionDelay = (i % 5) * 90 + 'ms';
+          io.observe(el);
+        });
+      }
+
+      // ---------- Letter open/close ----------
+      function openLetter() {
+        wrap.classList.add('hide');
+        card.classList.add('show');
+        card.setAttribute('aria-hidden', 'false');
+        actions.classList.remove('d-none');
+        requestAnimationFrame(function () { requestAnimationFrame(function () { card.classList.add('visible'); }); });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        fireworks(2);
+      }
+      function closeLetter() {
+        card.classList.remove('visible');
+        actions.classList.add('d-none');
+        card.setAttribute('aria-hidden', 'true');
+        progress.style.width = '0';
+        setTimeout(function () { card.classList.remove('show'); wrap.classList.remove('hide'); }, 500);
+      }
+      openBtn.addEventListener('click', openLetter);
+      closeBtn.addEventListener('click', closeLetter);
+
+      $('copyLetter').addEventListener('click', function () {
+        const label = this.querySelector('span');
+        const text = Array.from(document.querySelectorAll('#letterInner p, #letterInner h2')).map(function (n) { return n.textContent.trim(); }).join('\n\n');
+        const done = function () { label.textContent = 'Copied'; setTimeout(function () { label.textContent = 'Copy letter'; }, 1500); };
+        if (navigator.clipboard) navigator.clipboard.writeText(text).then(done).catch(function () {});
+        else done();
+      });
+      $('printLetter').addEventListener('click', function () {
+        document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });
+        window.print();
+      });
+
+      // Keyboard
+      document.addEventListener('keydown', function (e) {
+        const open = document.querySelector('.modal-layer.show');
+        const typing = document.activeElement && (document.activeElement.tagName === 'TEXTAREA' || document.activeElement.tagName === 'INPUT');
+        if (e.key === 'Escape') {
+          if (open) hideModal(open);
+          else if (card.classList.contains('show')) closeLetter();
+        } else if (open === fm && !typing && e.key === 'ArrowRight' && cur < FOLDERS.length - 1) {
+          openFolder(cur + 1);
+        } else if (open === fm && !typing && e.key === 'ArrowLeft' && cur > 0) {
+          openFolder(cur - 1);
+        }
+      });
+
+      // Reading progress
+      window.addEventListener('scroll', function () {
+        if (!card.classList.contains('show')) { progress.style.width = '0'; return; }
+        const h = document.documentElement.scrollHeight - window.innerHeight;
+        progress.style.width = (h > 0 ? (window.scrollY / h) * 100 : 0) + '%';
+      }, { passive: true });
+    })();
+  </script>
+</body>
+</html>
